@@ -9,7 +9,7 @@ No account, no ads, nothing uploaded. Your files never leave your PC.
 - **Images**: convert (JPG, PNG, WEBP, BMP, ICO, GIF, TIFF), resize, rotate and flip, crop, grayscale, to PDF. Camera rotation is respected.
 - **PDF**: to Word (keeps the layout, reads scanned pages with Windows' built-in OCR), to text, to images, split, rotate, shrink, merge.
 - **Word, Excel, PowerPoint**: to PDF without opening Office. Conversions that need Office sit in their own group.
-- **Data and text**: JSON / YAML / TOML / CSV, Markdown to HTML, line endings, UTF-8, text to PDF.
+- **Data and text**: JSON / YAML / TOML / CSV, Markdown to HTML, line endings, UTF-8, text to PDF. Sort, de-duplicate or trim the lines of .txt and .log files.
 - **Archives and more**: zip, unzip, tar.gz, SHA-256, copy path, reveal.
 - **Several files**: merge PDFs, combine mixed files into one PDF, run an action on each, zip all.
 - **Send**: move or copy to your folders, or rename a batch with a live preview.

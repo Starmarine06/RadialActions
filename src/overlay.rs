@@ -181,6 +181,7 @@ fn icon_for(label: &str, id: &str) -> char {
         "Rename" => '\u{E8AC}',
         "Mine" => '\u{E734}',
         "Fix" | "LF" | "CRLF" | "UTF-8" => '\u{E90F}',
+        "Lines" | "Sort" | "Unique" | "Trim" => '\u{E8CB}',
         "Flip H" => '\u{E8AB}',
         "Flip V" => '\u{E8CB}',
         l if l.ends_with('%') => '\u{E740}',

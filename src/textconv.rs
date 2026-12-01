@@ -249,6 +249,41 @@ pub fn line_endings(src: &Path, crlf: bool) -> Result<PathBuf> {
     write_text(src, if crlf { "_crlf" } else { "_lf" }, &ext_of(src), &text)
 }
 
+#[derive(Clone, Copy)]
+pub enum LineOp {
+    Sort,
+    Unique,
+    Trim,
+}
+
+/// Sorts, de-duplicates (first copy wins) or trims trailing spaces, line by line,
+/// keeping the file's line ending and final newline.
+pub fn edit_lines(src: &Path, op: LineOp) -> Result<PathBuf> {
+    let text = read_text(src)?;
+    let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut lines: Vec<&str> = text.lines().collect();
+    let suffix = match op {
+        LineOp::Sort => {
+            lines.sort_by_cached_key(|l| l.to_lowercase());
+            "_sorted"
+        }
+        LineOp::Unique => {
+            let mut seen = std::collections::HashSet::new();
+            lines.retain(|l| seen.insert(*l));
+            "_unique"
+        }
+        LineOp::Trim => {
+            lines.iter_mut().for_each(|l| *l = l.trim_end());
+            "_trimmed"
+        }
+    };
+    let mut out = lines.join(eol);
+    if text.ends_with('\n') {
+        out.push_str(eol);
+    }
+    write_text(src, suffix, &ext_of(src), &out)
+}
+
 /// Rewrites a text file as plain UTF-8 in place (used on Office text exports).
 pub fn normalize_to_utf8(path: &Path) -> Result<()> {
     let text = read_text(path)?;
@@ -429,6 +464,15 @@ mod tests {
         let m = file(&d, "a.md", b"# Title\n\n- one\n- two\n");
         let h = read(&markdown_to_html(&m).unwrap());
         assert!(h.contains("<h1>Title</h1>") && h.contains("<li>one</li>"));
+    }
+
+    #[test]
+    fn lines_sort_unique_and_trim() {
+        let d = dir("lines");
+        let t = file(&d, "a.txt", b"pear  \r\nApple\r\npear  \r\nbanana\r\n");
+        assert_eq!(read(&edit_lines(&t, LineOp::Sort).unwrap()), "Apple\r\nbanana\r\npear  \r\npear  \r\n");
+        assert_eq!(read(&edit_lines(&t, LineOp::Unique).unwrap()), "pear  \r\nApple\r\nbanana\r\n");
+        assert_eq!(read(&edit_lines(&t, LineOp::Trim).unwrap()), "pear\r\nApple\r\npear\r\nbanana\r\n");
     }
 
     #[test]

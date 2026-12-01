@@ -494,7 +494,9 @@ fn build_root(path: &Path) -> Vec<Node> {
         "html" | "htm" => with_more(vec![slow(leaf("PDF", "Print page to PDF", |p| {
             office::html_to_pdf(p).map(saved)
         }))]),
-        "txt" | "log" | "ini" | "cfg" | "xml" | "css" | "js" | "rs" | "py" | "ts" => {
+        // Reordering lines only makes sense for lists and logs, not code or config.
+        "txt" | "log" => with_more(vec![pdf_leaf(), text_lines_group(), text_fix_group()]),
+        "ini" | "cfg" | "xml" | "css" | "js" | "rs" | "py" | "ts" => {
             with_more(vec![pdf_leaf(), text_fix_group()])
         }
         _ => universal(),
@@ -606,6 +608,22 @@ fn name_of(p: &Path) -> String {
 
 fn pdf_leaf() -> Node {
     leaf("PDF", "Convert text to PDF", |p| textconv::text_to_pdf(p).map(saved))
+}
+
+fn text_lines_group() -> Node {
+    use textconv::LineOp;
+    let op = |label: &str, tip: &str, op: LineOp| {
+        leaf(label, tip, move |p| textconv::edit_lines(p, op).map(saved))
+    };
+    group(
+        "Lines",
+        "Sort, de-duplicate or trim",
+        vec![
+            op("Sort", "Save a copy with lines in A to Z order", LineOp::Sort),
+            op("Unique", "Save a copy without repeated lines", LineOp::Unique),
+            op("Trim", "Save a copy without trailing spaces", LineOp::Trim),
+        ],
+    )
 }
 
 fn text_fix_group() -> Node {
